@@ -25,6 +25,11 @@ export default defineConfig({
     command: "pnpm dev",
     url: "http://localhost:5173/login",
     reuseExistingServer: !process.env.CI,
-    env: { VITE_API_MOCKING: "true", VITE_API_BASE_URL: "http://localhost:3000/api/v1" },
+    env: {
+      VITE_API_MOCKING: "true",
+      VITE_API_BASE_URL: "http://localhost:3000/api/v1",
+      // Same pinned "now" as the unit tests: the sample data is relative to it.
+      VITE_MOCK_NOW: "2026-11-11T12:00:00Z",
+    },
   },
 });

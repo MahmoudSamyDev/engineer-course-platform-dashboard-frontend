@@ -6,7 +6,7 @@
 
 **Automated**
 - [ ] `pnpm typecheck` and `pnpm lint` pass
-- [ ] `pnpm test` passes (unit + component tests against MSW)
+- [ ] ~~`pnpm test` passes (unit + component tests against MSW)~~ — unit tests removed (DD-059); `pnpm test:e2e` is the automated check
 - [ ] `pnpm build` succeeds; `build/client` contains no mock code (`grep -r "setupWorker\|dashboard-demo" build/client` finds nothing)
 - [ ] Relevant Playwright specs pass in both projects (desktop, mobile)
 

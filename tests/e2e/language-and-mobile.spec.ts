@@ -45,6 +45,30 @@ test.describe("DAC-09 — language and direction", () => {
   });
 });
 
+test.describe("DAC-09 — the mock API survives a restarted service worker (live demo)", () => {
+  test("the language switch still saves after the browser stops the mock worker", async ({
+    page,
+  }) => {
+    // Browsers stop idle service workers (a background tab, sleep, a phone). A restarted
+    // worker forgets which pages it mocks and lets requests through to the real network,
+    // where a static host answers PATCH with 405 and the page stayed in its old language.
+    await signInArabic(page);
+    await page.waitForLoadState("networkidle");
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("ServiceWorker.enable");
+    await cdp.send("ServiceWorker.stopAllWorkers");
+
+    const saved = page.waitForResponse(
+      (r) => r.url().includes("/auth/me") && r.request().method() === "PATCH",
+    );
+    await page.getByRole("radio", { name: "English" }).locator("visible=true").click();
+    expect((await saved).status()).toBe(200);
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+    await page.waitForTimeout(500);
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr"); // Not reverted.
+  });
+});
+
 /** Every signed-in page, plus the views that open a dialog or sheet. */
 const PAGES: Array<{ name: string; path: string; overlay?: "dialog" | "sheet" }> = [
   { name: "home", path: "/" },
